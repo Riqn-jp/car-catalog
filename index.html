@@ -1,639 +1,1464 @@
-<!-- cspell:disable -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIR City Vehicle Catalog</title>
- 
+  <title>修理・カスタム 給料管理シート</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Zen Maru Gothic - 丸文字系かわいい日本語フォント) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
- 
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-color: #f8f8f6;
-      --card-bg: #ffffff;
-      --primary: #2d3748;
-      --accent: #6b7c96;
-      --accent-soft: #edf2f7;
-      --text-main: #2d3748;
-      --text-sub: #718096;
-      --border-color: #e2e8f0;
-      --star-color: #b99a65;
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: 'Zen Kaku Gothic New', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      padding: 40px 20px 80px 20px;
-      min-height: 100vh;
-      line-height: 1.6;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background: linear-gradient(135deg, #eef8ff 0%, #ffffff 45%, #f0f9ff 75%, #f5f3ff 100%);
+      color: #475569;
     }
-
-    /* ヘッダーエリア */
-    header {
-      text-align: center;
-      margin-bottom: 32px;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-
-    h1 {
-      font-family: 'Plus Jakarta Sans', 'Zen Kaku Gothic New', sans-serif;
-      font-size: 1.8rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* コントロールエリア */
-    .controls-wrapper {
-      max-width: 1000px;
-      margin: 0 auto 28px auto;
-      background: var(--card-bg);
-      padding: 20px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border-color);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .search-sort-bar {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .search-input {
-      flex: 2;
-      min-width: 200px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
-      transition: all 0.2s;
-    }
-
-    .sort-select {
-      flex: 1;
-      min-width: 150px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .search-input:focus, .sort-select:focus {
-      border-color: var(--accent);
-      background-color: #ffffff;
-    }
-
-    /* 車両追加トグルボタン */
-    .btn-toggle-form {
-      padding: 10px 20px;
-      background-color: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      font-size: 14px;
-      transition: opacity 0.2s, transform 0.1s;
-      white-space: nowrap;
-    }
-
-    .btn-toggle-form:hover {
-      opacity: 0.9;
-    }
-
-    .filter-buttons {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      padding-top: 4px;
-    }
-
-    .filter-btn {
-      background-color: transparent;
-      color: var(--text-sub);
-      border: 1px solid var(--border-color);
-      padding: 6px 14px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    .filter-btn:hover, .filter-btn.active {
-      background-color: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .filter-btn.fav-btn {
-      border-color: #fef3c7;
-      background-color: #fffbeb;
-      color: #d97706;
-    }
-
-    .filter-btn.fav-btn:hover, .filter-btn.fav-btn.active {
-      background-color: #f59e0b;
-      border-color: #f59e0b;
-      color: #ffffff;
-    }
-
-    /* 追加フォーム */
-    .add-form-container {
-      max-width: 1000px;
-      margin: 0 auto 28px auto;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      padding: 24px;
-      border-radius: var(--radius);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      display: none;
-    }
-
-    .add-form-container.open {
-      display: block;
-      animation: fadeIn 0.25s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-group input:focus {
-      border-color: var(--accent);
-      background-color: #ffffff;
-    }
-
-    .form-buttons {
-      display: flex;
-      gap: 12px;
-    }
-
-    .btn-submit {
-      flex: 3;
-      padding: 10px;
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 500;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      font-family: inherit;
-      transition: opacity 0.2s;
-    }
-
-    .btn-submit:hover {
-      opacity: 0.9;
-    }
-
-    .btn-close-form {
-      flex: 1;
-      padding: 10px;
-      background: #edf2f7;
-      color: var(--text-sub);
-      font-weight: 500;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      font-family: inherit;
-      transition: background 0.2s;
-    }
-
-    .btn-close-form:hover {
-      background: #e2e8f0;
-    }
-
-    /* カタログ情報バー */
-    .catalog-meta {
-      max-width: 1000px;
-      margin: 0 auto 16px auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px;
-      font-size: 13px;
-      color: var(--text-sub);
-      font-weight: 500;
-    }
-
-    /* カタログのレイアウト */
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 24px;
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-
-    /* 車のカードデザイン */
-    .car-card {
-      background-color: var(--card-bg);
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .car-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
-    }
-
-    .btn-fav-star {
-      position: absolute;
-      top: 12px;
-      right: 12px;
+    /* すりガラス風のかわいいカード */
+    .fluffy-card {
       background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      color: #cbd5e0;
-      font-size: 14px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-      z-index: 2;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid #e0f2fe;
+      box-shadow: 0 10px 30px -10px rgba(125, 211, 252, 0.25), 0 4px 12px -4px rgba(186, 230, 253, 0.3);
     }
-
-    .btn-fav-star.active {
-      color: var(--star-color);
-      background: #ffffff;
+    /* ぷっくりボタンのアニメーション */
+    .btn-bouncy {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
     }
-
-    .car-img-container {
-      width: 100%;
-      height: 180px;
-      background-color: #edf2f7;
-      overflow: hidden;
+    .btn-bouncy:active {
+      transform: scale(0.94);
     }
-
-    .car-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.03); }
     }
-
-    .car-card:hover img {
-      transform: scale(1.03);
+    .cloud-float-1 {
+      animation: floatSlow 9s ease-in-out infinite;
     }
-
-    .car-info {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      flex-grow: 1;
+    .cloud-float-2 {
+      animation: floatSlow 12s ease-in-out infinite reverse;
     }
-
-    .car-brand {
-      align-self: flex-start;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background-color: var(--accent-soft);
-      padding: 3px 8px;
-      border-radius: 4px;
-      margin-bottom: 8px;
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
-
-    .car-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 16px;
-      letter-spacing: -0.01em;
+    .toast-enter {
+      animation: slideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
-
-    .card-footer {
-      margin-top: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid var(--border-color);
-      padding-top: 12px;
+    /* 数値入力のスピナーを非表示 */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
-
-    .car-price {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-main);
+    input[type=number] {
+      -moz-appearance: textfield;
     }
-
-    .btn-delete {
-      background-color: transparent;
-      color: var(--text-sub);
-      border: none;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
-      font-family: inherit;
-      padding: 4px 8px;
-      border-radius: 4px;
-      transition: all 0.2s;
+    /* スクロールバーをふんわり仕様に */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .btn-delete:hover {
-      color: #e53e3e;
-      background-color: #fff5f5;
+    ::-webkit-scrollbar-track {
+      background: #f0f9ff;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bae6fd;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
-  <header>
-    <h1>NOIR City Vehicle Catalog</h1>
+  <!-- 背景のふんわり水玉・雲デコレーション -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="cloud-float-1 absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-200/40 blur-3xl"></div>
+    <div class="cloud-float-2 absolute top-1/4 -right-24 w-96 h-96 rounded-full bg-cyan-100/50 blur-3xl"></div>
+    <div class="cloud-float-1 absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-indigo-100/40 blur-3xl"></div>
+    <div class="cloud-float-2 absolute bottom-10 right-10 w-64 h-64 rounded-full bg-sky-100/50 blur-2xl"></div>
+  </div>
+
+  <!-- ヘッダー & ぷっくりナビゲーション -->
+  <header class="bg-white/75 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30 shadow-sm shadow-sky-100/40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <!-- ロゴ -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-200/70 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-slate-700 leading-tight tracking-wide">お給料かんり帳</h1>
+            <p class="text-[11px] text-sky-500 font-medium">自動計算・お給料 3割</p>
+          </div>
+        </div>
+
+        <!-- ぷっくりタブバー -->
+        <nav class="flex bg-sky-50/90 border border-sky-100 p-1.5 rounded-full w-full md:w-auto overflow-x-auto gap-1.5 shadow-inner">
+          <button id="tab-calc" onclick="switchTab('calc')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5">
+            けいさん
+          </button>
+          <button id="tab-pay" onclick="switchTab('pay')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+            <span>おしはらい</span>
+            <span id="unpaid-badge" class="hidden bg-rose-300 text-white text-[11px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">0</span>
+          </button>
+          <button id="tab-settings" onclick="switchTab('settings')" class="btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>メンバー・設定</span>
+          </button>
+        </nav>
+      </div>
+    </div>
   </header>
 
-  <!-- コントロールエリア -->
-  <div class="controls-wrapper">
-    <div class="search-sort-bar">
-      <input type="text" id="searchInput" class="search-input" placeholder="検索: 車名、メーカー名..." oninput="applyFilters()">
-     
-      <select id="sortSelect" class="sort-select" onchange="applyFilters()">
-        <option value="default">登録順</option>
-        <option value="price-asc">価格が安い順</option>
-        <option value="price-desc">価格が高い順</option>
-        <option value="name-asc">名前順 (A-Z)</option>
-      </select>
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-      <button class="btn-toggle-form" onclick="toggleForm()">＋ 車両を追加</button>
-    </div>
+    <!-- =====================================
+         Tab 1: 価格・給料計算
+         ===================================== -->
+    <section id="page-calc" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <div id="filterContainer" class="filter-buttons"></div>
-  </div>
+        <!-- 左カラム：入力フォーム -->
+        <div class="lg:col-span-7 space-y-5">
 
-  <!-- 車追加フォーム -->
-  <section id="addFormContainer" class="add-form-container">
-    <form id="addCarForm">
-      <div class="form-grid">
-        <div class="form-group">
-          <input type="text" id="carBrand" placeholder="メーカー (例: Pegassi)" list="brandList" required>
-          <datalist id="brandList"></datalist>
+          <!-- 1. 担当メンバー選択 -->
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6">
+            <label class="block text-sm font-bold text-slate-700 mb-3.5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">1</span>
+              メンバーを選択
+            </label>
+            <div id="member-pills" class="flex flex-wrap gap-2.5"></div>
+            <p id="no-member-warning" class="hidden text-xs text-rose-400 font-bold mt-2.5">
+              メンバーがいません。「メンバー・設定」から追加してね。
+            </p>
+          </div>
+
+          <!-- 2. 登録項目の数量入力カード -->
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs flex items-center justify-center font-bold">2</span>
+                か所数をいれる
+              </h2>
+              <span class="text-[11px] font-medium text-sky-400 bg-sky-50 px-2.5 py-1 rounded-full">たんかはせっていで変更OK</span>
+            </div>
+            <div id="calc-items-container" class="space-y-3"></div>
+          </div>
+
+          <!-- 3. その他任意の明細追加 -->
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-50 text-sky-500 text-xs flex items-center justify-center font-bold border border-sky-100">3</span>
+                そのたのめいさい（じゆう入力）
+              </h2>
+              <button type="button" onclick="addCustomRow()" class="btn-bouncy px-3.5 py-1.5 text-xs font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 border border-sky-200/70 rounded-full flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                行をついか
+              </button>
+            </div>
+            <div id="extra-rows-container" class="space-y-2.5"></div>
+            <p id="extra-rows-empty" class="text-xs text-slate-400 text-center py-2">
+              追加したい明細があるときは「行を追加を押してね。
+            </p>
+          </div>
+
         </div>
-        <div class="form-group">
-          <input type="text" id="carName" placeholder="車種名 (例: Zentorno)" required>
+
+        <!-- 右カラム：リアルタイム計算サマリー -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24">
+          <div class="rounded-3xl shadow-xl shadow-sky-200/50 p-6 sm:p-7 text-slate-700 space-y-5 border-2 border-white bg-gradient-to-br from-sky-100/90 via-white to-cyan-50/90 backdrop-blur-md">
+            <div class="flex items-center justify-between border-b border-sky-200/60 pb-3.5">
+              <span class="text-xs font-bold text-sky-500 tracking-wider">けいさんまとめ</span>
+              <span id="summary-member-badge" class="px-3 py-1 rounded-full bg-white text-sky-600 text-xs font-bold shadow-sm border border-sky-100">未選択</span>
+            </div>
+
+            <!-- 内訳リスト -->
+            <div id="summary-breakdown" class="space-y-2 text-sm max-h-48 overflow-y-auto pr-1"></div>
+
+            <div class="pt-4 border-t border-sky-200/60 space-y-4">
+              <div>
+                <p class="text-xs font-bold text-slate-500">合計金額</p>
+                <p id="summary-total" class="text-3xl font-bold tracking-tight tabular-nums text-slate-700 mt-0.5">¥0</p>
+              </div>
+              <div class="bg-white/90 rounded-2xl p-4 border border-sky-200/80 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-sky-600">お給料</span>
+                  <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold">自動計算</span>
+                </div>
+                <p id="summary-salary" class="text-3xl sm:text-4xl font-bold text-sky-500 tracking-tight tabular-nums mt-1.5">¥0</p>
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-2.5">
+              <button type="button" onclick="saveRecord()" class="btn-bouncy w-full py-3.5 px-5 bg-gradient-to-r from-emerald-300 to-teal-300 hover:from-emerald-400 hover:to-teal-400 text-emerald-950 font-bold rounded-full shadow-md shadow-emerald-200/60 flex items-center justify-center gap-2 text-sm sm:text-base">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                お給料として保存する
+              </button>
+              <button type="button" onclick="resetCalcForm()" class="btn-bouncy w-full py-2 text-xs font-bold text-slate-400 hover:text-sky-500 transition-colors">
+                入力をリセットする
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="form-group">
-          <input type="number" id="carPrice" placeholder="価格 ($)" required>
+
+      </div>
+    </section>
+
+    <!-- =====================================
+         Tab 2: おしはらい（給料支払確認）
+         ===================================== -->
+    <section id="page-pay" class="hidden space-y-6">
+
+      <!-- 全体サマリーKPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-sky-500">合計の未払い給料</p>
+            <p id="kpi-unpaid-total" class="text-3xl font-bold text-slate-700 mt-1 tracking-tight tabular-nums">¥0</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
         </div>
-        <div class="form-group">
-          <input type="text" id="carImage" placeholder="画像URL (任意)">
+        <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-emerald-500">お支払済み件数</p>
+            <p id="kpi-paid-count" class="text-3xl font-bold text-emerald-500 mt-1 tracking-tight tabular-nums">0件</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
         </div>
       </div>
-      <div class="form-buttons">
-        <button type="submit" class="btn-submit">登録する</button>
-        <button type="button" class="btn-close-form" onclick="toggleForm()">閉じる</button>
+
+      <!-- メンバー別の積み上げカード -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+          <h2 class="text-base font-bold text-slate-700">メンバー別のお給料
+          </h2>
+          <span class="text-xs text-slate-400">「まとめてお支払済にする」で ¥0 にリセットされます</span>
+        </div>
+        <div id="member-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
-    </form>
-  </section>
 
-  <!-- メタ情報 (件数) -->
-  <div class="catalog-meta">
-    <span>表示件数: <strong id="carCount">0</strong> 台</span>
-  </div>
+      <!-- 全履歴一覧 -->
+      <div class="fluffy-card rounded-3xl overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 border-b border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-50/40">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-700">記録</h2>
+            <span id="history-count-badge" class="text-xs font-bold bg-white border border-sky-100 text-sky-500 px-3 py-0.5 rounded-full tabular-nums">0件</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-member" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="all">すべてのメンバー</option>
+            </select>
+            <select id="filter-status" onchange="renderPayPage()" class="text-xs sm:text-sm bg-white border border-sky-200 rounded-full px-3.5 py-1.5 font-bold text-slate-600 outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="all">すべての状態</option>
+              <option value="unpaid">未払いのみ</option>
+              <option value="paid">支払済のみ</option>
+            </select>
+          </div>
+        </div>
 
-  <!-- メインカタログ表示 -->
-  <main>
-    <div id="catalog" class="catalog-grid"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-sky-50/60 border-b border-sky-100 text-xs font-bold text-sky-600">
+                <th class="px-5 py-3.5 whitespace-nowrap">日時</th>
+                <th class="px-5 py-3.5 whitespace-nowrap">メンバー</th>
+                <th class="px-5 py-3.5">内容・めいさい</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">ごうけい</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">給料 </th>
+                <th class="px-5 py-3.5 text-center whitespace-nowrap">状態</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">そうさ</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-sky-50 text-sm"></tbody>
+          </table>
+        </div>
+
+        <div id="history-empty" class="hidden py-12 px-4 text-center">
+          <p class="text-slate-400 font-medium text-sm">まだ記録がありません。</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================
+         Tab 3: 🔒 メンバー・せってい（DOMは認証後にのみ生成）
+         ===================================== -->
+    <section id="page-settings" class="hidden">
+      <div id="settings-root"></div>
+    </section>
+
   </main>
 
+  <!-- =====================================
+       モーダル 1: まとめて支払い確認
+       ===================================== -->
+  <div id="modal-pay-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h3 id="pay-modal-title" class="text-lg font-bold text-slate-700">お支払済みにしますか？</h3>
+      <p id="pay-modal-desc" class="text-sm text-slate-500 mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex justify-center gap-2.5">
+        <button type="button" onclick="closePayConfirmModal()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">
+          キャンセル
+        </button>
+        <button type="button" onclick="executeMemberPayment()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-emerald-950 bg-emerald-300 hover:bg-emerald-400 rounded-full shadow-sm">
+          支払済みにする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       モーダル 2: パスワード認証（履歴操作用）
+       ===================================== -->
+  <div id="modal-password" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-700">パスワードを入力してください
+      </h3>
+      <p id="auth-modal-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        この操作をするには管理者パスワードが必要です。
+      </p>
+
+      <form onsubmit="submitPasswordAuth(event)" class="mt-5 space-y-3">
+        <div>
+          <input type="password" id="auth-password-input" placeholder="パスワード" required autocomplete="off"
+            class="w-full px-4 py-3 text-sm text-center tracking-widest bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none text-slate-700">
+          <p id="auth-error-msg" class="hidden text-xs text-rose-400 font-bold mt-2">
+            パスワードがちがいます。
+          </p>
+        </div>
+        <div class="flex justify-center gap-2.5 pt-2">
+          <button type="button" onclick="closePasswordModal()" class="btn-bouncy px-5 py-2.5 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">
+            やめる
+          </button>
+          <button type="submit" class="btn-bouncy px-6 py-2.5 text-sm font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm shadow-sky-200">
+            開く
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================
+       モーダル 3: 履歴の訂正・削除
+       ===================================== -->
+  <div id="modal-edit" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-700">記録の訂正</h3>
+        <button type="button" onclick="closeEditModal()" class="btn-bouncy p-1.5 text-slate-400 hover:text-sky-500 bg-sky-50 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditedRecord(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">担当メンバー</label>
+          <select id="edit-member" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700 font-bold"></select>
+        </div>
+
+        <div id="edit-items-list" class="space-y-2.5"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-sky-600 mb-1.5 pl-2">支払い状態</label>
+          <select id="edit-status" class="w-full px-4 py-2.5 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700 font-bold">
+            <option value="unpaid">未払い</option>
+            <option value="paid">支払済 (完了マーク)</option>
+          </select>
+        </div>
+
+        <!-- リアルタイムプレビュー -->
+        <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-4 flex justify-between items-center text-sm">
+          <div>
+            <span class="text-xs text-slate-500 block font-bold">合計金額</span>
+            <span id="edit-preview-total" class="font-bold text-slate-700 tabular-nums text-base">¥0</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-sky-500 block font-bold">給料 </span>
+            <span id="edit-preview-salary" class="font-bold text-sky-500 tabular-nums text-lg">¥0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-sky-100">
+          <button type="button" onclick="deleteEditingRecord()" class="btn-bouncy px-3.5 py-2 text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-full">
+            この記録を消す
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditModal()" class="btn-bouncy px-4 py-2 text-sm font-bold text-slate-500 bg-sky-50 hover:bg-sky-100 rounded-full">
+              やめる
+            </button>
+            <button type="submit" class="btn-bouncy px-5 py-2 text-sm font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm">
+              保存する
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
   <script>
-    const initialCars = [
-      { id: 1, brand: "Grotti", name: "Itali RSX", price: 3465000, image: "https://via.placeholder.com/300x180/e2e8f0/475569?text=Itali+RSX", isFavorite: false },
-      { id: 2, brand: "Pegassi", name: "Zentorno", price: 725000, image: "https://via.placeholder.com/300x180/e2e8f0/475569?text=Zentorno", isFavorite: true },
-      { id: 3, brand: "Pfister", name: "Comet S2", price: 1878000, image: "https://via.placeholder.com/300x180/e2e8f0/475569?text=Comet+S2", isFavorite: false }
+    // =========================================
+    // 定数（固定管理者パスワード・ストレージキー）
+    // =========================================
+    const ADMIN_PASSWORD = '404';
+    const SALARY_RATE = 0.3;
+    const KEY_ITEMS = 'shop_calc_items_v3';
+    const KEY_MEMBERS = 'shop_calc_members_v3';
+    const KEY_RECORDS = 'shop_calc_records_v3';
+
+    const DEFAULT_ITEMS = [
+      { id: 'item_repair', name: '修理箇所', unitPrice: 300000, unit: 'か所' },
+      { id: 'item_custom', name: 'カスタム箇所', unitPrice: 300000, unit: 'か所' }
     ];
 
-    let cars = JSON.parse(localStorage.getItem('fivem_vehicle_catalog_cute')) || initialCars;
-    let currentBrand = 'all';
+    // =========================================
+    // 状態変数
+    // =========================================
+    let catalogItems = []; // 設定可能な単価項目リスト
+    let members = [];      // 担当メンバーリスト
+    let records = [];      // 保存済み履歴
 
-    function saveCatalog() {
-      localStorage.setItem('fivem_vehicle_catalog_cute', JSON.stringify(cars));
-    }
+    let selectedMember = '';
+    let calcQuantities = {}; // { [itemId]: number }
+    let extraRows = [];      // [{ id, name, unitPrice, qty }]
 
-    function toggleForm() {
-      const container = document.getElementById("addFormContainer");
-      container.classList.toggle("open");
-      if (container.classList.contains("open")) {
-        document.getElementById("carBrand").focus();
+    let isSettingsUnlocked = false; // 🔒 メンバー・設定タブのロック状態
+    let payTargetMember = null;
+    let pendingAuthAction = null;   // { type: 'edit' | 'revert', recordId }
+    let editingRecordId = null;
+    let editingLines = [];          // 編集中の明細行コピー
+
+    // =========================================
+    // localStorage 読み書き
+    // =========================================
+    function loadAllData() {
+      try {
+        const sItems = localStorage.getItem(KEY_ITEMS);
+        catalogItems = sItems ? JSON.parse(sItems) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+        const sMembers = localStorage.getItem(KEY_MEMBERS);
+        members = sMembers ? JSON.parse(sMembers) : ['田中', '佐藤', '鈴木'];
+
+        const sRecords = localStorage.getItem(KEY_RECORDS);
+        records = sRecords ? JSON.parse(sRecords) : [];
+      } catch (e) {
+        console.error('データ読み込みエラー:', e);
+        catalogItems = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        members = ['田中', '佐藤', '鈴木'];
+        records = [];
+      }
+
+      if (members.length > 0 && !members.includes(selectedMember)) {
+        selectedMember = members[0];
       }
     }
 
-    function updateBrandFilters() {
-      const filterContainer = document.getElementById("filterContainer");
-      const brandList = document.getElementById("brandList");
-     
-      const brands = [...new Set(cars.map(car => car.brand.trim()))].filter(Boolean);
+    function saveAllData() {
+      try {
+        localStorage.setItem(KEY_ITEMS, JSON.stringify(catalogItems));
+        localStorage.setItem(KEY_MEMBERS, JSON.stringify(members));
+        localStorage.setItem(KEY_RECORDS, JSON.stringify(records));
+      } catch (e) {
+        console.error('データ保存エラー:', e);
+        showToast('保存にしっぱいしました', 'error');
+      }
+    }
 
-      filterContainer.innerHTML = `
-        <button class="filter-btn ${currentBrand === 'all' ? 'active' : ''}" onclick="filterByBrand('all')">すべて</button>
-        <button class="filter-btn fav-btn ${currentBrand === 'favorites' ? 'active' : ''}" onclick="filterByBrand('favorites')">★ お気に入り</button>
-      `;
-     
-      brands.forEach(brand => {
-        const isActive = currentBrand === brand ? 'active' : '';
-        const btn = document.createElement("button");
-        btn.className = `filter-btn ${isActive}`;
-        btn.textContent = brand;
-        btn.onclick = () => filterByBrand(brand);
-        filterContainer.appendChild(btn);
+    // ユーティリティ
+    function formatYen(num) {
+      return '¥' + Number(num || 0).toLocaleString('ja-JP');
+    }
+
+    function formatDate(isoStr) {
+      const d = new Date(isoStr);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${day} ${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================
+    // タブ切り替え（別タブ移動で設定タブを自動再ロック）
+    // =========================================
+    function switchTab(tab) {
+      if (tab !== 'settings' && isSettingsUnlocked) {
+        isSettingsUnlocked = false;
+        const root = document.getElementById('settings-root');
+        if (root) root.innerHTML = ''; // DOMからも即座に破棄
+      }
+
+      const pages = {
+        calc: document.getElementById('page-calc'),
+        pay: document.getElementById('page-pay'),
+        settings: document.getElementById('page-settings')
+      };
+      const tabs = {
+        calc: document.getElementById('tab-calc'),
+        pay: document.getElementById('tab-pay'),
+        settings: document.getElementById('tab-settings')
+      };
+
+      const activeCls = 'btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-white text-sky-600 shadow-sm shadow-sky-200/60 flex items-center justify-center gap-1.5';
+      const inactiveCls = 'btn-bouncy flex-1 md:flex-none whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-bold rounded-full text-slate-500 hover:text-sky-600 flex items-center justify-center gap-1.5';
+
+      Object.keys(pages).forEach(k => {
+        if (k === tab) {
+          pages[k].classList.remove('hidden');
+          tabs[k].className = activeCls;
+        } else {
+          pages[k].classList.add('hidden');
+          tabs[k].className = inactiveCls;
+        }
       });
 
-      brandList.innerHTML = brands.map(brand => `<option value="${brand}">`).join('');
+      if (tab === 'calc') {
+        renderMemberPills();
+        renderCalcItems();
+        renderExtraRows();
+        calculateCurrent();
+      } else if (tab === 'pay') {
+        renderFilterOptions();
+        renderPayPage();
+      } else if (tab === 'settings') {
+        renderSettingsTab();
+      }
     }
 
-    function filterByBrand(brand) {
-      currentBrand = brand;
-      updateBrandFilters();
-      applyFilters();
-    }
+    // =========================================
+    // Tab 1: けいさん
+    // =========================================
+    function renderMemberPills() {
+      const container = document.getElementById('member-pills');
+      const warning = document.getElementById('no-member-warning');
 
-    function applyFilters() {
-      const searchQuery = document.getElementById("searchInput").value.toLowerCase().trim();
-      const sortValue = document.getElementById("sortSelect").value;
-
-      let result = [...cars];
-
-      if (currentBrand === 'favorites') {
-        result = result.filter(car => car.isFavorite);
-      } else if (currentBrand !== 'all') {
-        result = result.filter(car => car.brand.toLowerCase() === currentBrand.toLowerCase());
-      }
-
-      if (searchQuery) {
-        result = result.filter(car =>
-          car.name.toLowerCase().includes(searchQuery) ||
-          car.brand.toLowerCase().includes(searchQuery)
-        );
-      }
-
-      if (sortValue === 'price-asc') {
-        result.sort((a, b) => a.price - b.price);
-      } else if (sortValue === 'price-desc') {
-        result.sort((a, b) => b.price - a.price);
-      } else if (sortValue === 'name-asc') {
-        result.sort((a, b) => a.name.localeCompare(b.name));
-      }
-
-      document.getElementById("carCount").textContent = result.length;
-      displayCatalog(result);
-    }
-
-    function displayCatalog(carList) {
-      const catalogContainer = document.getElementById("catalog");
-      catalogContainer.innerHTML = "";
-
-      if (carList.length === 0) {
-        catalogContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px; color: var(--text-sub);">該当するお車が見つかりませんでした</div>`;
+      if (members.length === 0) {
+        container.innerHTML = '';
+        warning.classList.remove('hidden');
+        selectedMember = '';
+        document.getElementById('summary-member-badge').textContent = '未選択';
         return;
       }
 
-      carList.forEach(car => {
-        const formattedPrice = "$" + Number(car.price).toLocaleString();
-        const favClass = car.isFavorite ? 'active' : '';
+      warning.classList.add('hidden');
+      if (!members.includes(selectedMember)) {
+        selectedMember = members[0];
+      }
 
-        const carCard = document.createElement("div");
-        carCard.className = "car-card";
-        carCard.innerHTML = `
-          <button class="btn-fav-star ${favClass}" onclick="toggleFavorite(${car.id})" title="お気に入り">★</button>
-          <div class="car-img-container">
-            <img src="${car.image || 'https://via.placeholder.com/300x180/e2e8f0/475569?text=No+Image'}" alt="${car.name}">
-          </div>
-          <div class="car-info">
-            <span class="car-brand">${car.brand}</span>
-            <h2 class="car-name">${car.name}</h2>
+      container.innerHTML = members.map(name => {
+        const isActive = name === selectedMember;
+        return `
+          <button type="button" onclick="selectMember('${escapeHtml(name)}')"
+            class="btn-bouncy px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all ${
+              isActive
+                ? 'bg-sky-400 text-white border-sky-400 shadow-md shadow-sky-200/80'
+                : 'bg-white text-slate-600 border-sky-100 hover:border-sky-300 hover:text-sky-600'
+            }">
+            ${escapeHtml(name)}
+          </button>
+        `;
+      }).join('');
 
-            <div class="card-footer">
-              <div class="car-price">${formattedPrice}</div>
-              <button class="btn-delete" onclick="deleteCar(${car.id})">削除</button>
+      document.getElementById('summary-member-badge').textContent = selectedMember || '未選択';
+    }
+
+    function selectMember(name) {
+      selectedMember = name;
+      renderMemberPills();
+    }
+
+    function renderCalcItems() {
+      const container = document.getElementById('calc-items-container');
+      if (catalogItems.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">項目がありません。「メンバー・せってい」から追加してね。</p>`;
+        return;
+      }
+
+      container.innerHTML = catalogItems.map(item => {
+        const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
+        const subtotal = qty * item.unitPrice;
+        return `
+          <div class="p-4 sm:p-5 rounded-3xl bg-sky-50/60 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-700 text-base">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-500 border border-sky-100 tabular-nums">
+                  1${escapeHtml(item.unit || 'か所')} ${formatYen(item.unitPrice)}
+                </span>
+              </div>
+              <p class="text-sm font-bold text-sky-500 mt-1 tabular-nums">
+                しょうけい: <span id="item-subtotal-${escapeHtml(item.id)}">${formatYen(subtotal)}</span>
+              </p>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', -1)" class="btn-bouncy w-10 h-10 rounded-full bg-white border border-sky-200 text-sky-500 hover:bg-sky-50 font-bold text-lg flex items-center justify-center shadow-sm">−</button>
+              <input type="number" id="item-qty-${escapeHtml(item.id)}" value="${qty}" min="0"
+                oninput="setItemQty('${escapeHtml(item.id)}', this.value)"
+                class="w-16 h-10 text-center text-lg font-bold tabular-nums bg-white border border-sky-200 rounded-full text-slate-700 focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none">
+              <button type="button" onclick="adjustItemQty('${escapeHtml(item.id)}', 1)" class="btn-bouncy w-10 h-10 rounded-full bg-sky-400 text-white hover:bg-sky-500 font-bold text-lg flex items-center justify-center shadow-sm shadow-sky-200">＋</button>
             </div>
           </div>
         `;
-        catalogContainer.appendChild(carCard);
+      }).join('');
+    }
+
+    function adjustItemQty(itemId, delta) {
+      const current = Math.max(0, parseInt(calcQuantities[itemId], 10) || 0);
+      const next = Math.max(0, current + delta);
+      calcQuantities[itemId] = next;
+      const input = document.getElementById(`item-qty-${itemId}`);
+      if (input) input.value = next;
+      calculateCurrent();
+    }
+
+    function setItemQty(itemId, val) {
+      const next = Math.max(0, parseInt(val, 10) || 0);
+      calcQuantities[itemId] = next;
+      calculateCurrent();
+    }
+
+    // 任意の明細行
+    function addCustomRow() {
+      extraRows.push({
+        id: 'ext_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: '',
+        unitPrice: 0,
+        qty: 1
       });
+      renderExtraRows();
+      calculateCurrent();
     }
 
-    function toggleFavorite(id) {
-      const car = cars.find(c => c.id === id);
-      if (car) {
-        car.isFavorite = !car.isFavorite;
-        saveCatalog();
-        applyFilters();
-      }
+    function removeCustomRow(rowId) {
+      extraRows = extraRows.filter(r => r.id !== rowId);
+      renderExtraRows();
+      calculateCurrent();
     }
 
-    document.getElementById("addCarForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-
-      const brandInput = document.getElementById("carBrand");
-      const brand = brandInput.value.trim();
-      const name = document.getElementById("carName").value.trim();
-      const price = Number(document.getElementById("carPrice").value);
-      let image = document.getElementById("carImage").value.trim();
-
-      if (!image) {
-        image = `https://via.placeholder.com/300x180/e2e8f0/475569?text=${encodeURIComponent(brand + ' ' + name)}`;
+    function updateCustomRow(rowId, field, value) {
+      const row = extraRows.find(r => r.id === rowId);
+      if (!row) return;
+      if (field === 'name') {
+        row.name = value;
+      } else {
+        row[field] = Math.max(0, parseInt(value, 10) || 0);
       }
+      calculateCurrent();
+    }
 
-      const newCar = {
-        id: Date.now(),
-        brand,
-        name,
-        price,
-        image,
-        isFavorite: false
-      };
+    function renderExtraRows() {
+      const container = document.getElementById('extra-rows-container');
+      const emptyEl = document.getElementById('extra-rows-empty');
+      if (extraRows.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
 
-      cars.push(newCar);
-      saveCatalog();
-     
-      updateBrandFilters();
-      applyFilters();
+      container.innerHTML = extraRows.map(row => `
+        <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-12 sm:col-span-5">
+            <input type="text" placeholder="なまえ（例: パーツ代）" value="${escapeHtml(row.name)}"
+              oninput="updateCustomRow('${row.id}', 'name', this.value)"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700">
+          </div>
+          <div class="col-span-5 sm:col-span-3">
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sky-400 text-xs font-bold">¥</span>
+              <input type="number" min="0" placeholder="単価" value="${row.unitPrice || ''}"
+                oninput="updateCustomRow('${row.id}', 'unitPrice', this.value)"
+                class="w-full pl-6 pr-3 py-2 text-xs sm:text-sm text-right font-bold tabular-nums bg-white border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700">
+            </div>
+          </div>
+          <div class="col-span-4 sm:col-span-2">
+            <input type="number" min="0" placeholder="数" value="${row.qty}"
+              oninput="updateCustomRow('${row.id}', 'qty', this.value)"
+              class="w-full px-2 py-2 text-xs sm:text-sm text-center font-bold tabular-nums bg-white border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700">
+          </div>
+          <div class="col-span-3 sm:col-span-2 flex justify-end">
+            <button type="button" onclick="removeCustomRow('${row.id}')" class="btn-bouncy p-2 text-rose-300 hover:text-rose-500 hover:bg-rose-50 rounded-full transition-colors" title="消す">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
 
-      this.reset();
-      brandInput.focus();
-    });
+    function calculateCurrent() {
+      let total = 0;
+      const breakdownLines = [];
 
-    function deleteCar(id) {
-      if (confirm("この車両を削除してもよろしいですか？")) {
-        cars = cars.filter(car => car.id !== id);
-        saveCatalog();
-       
-        if (currentBrand !== 'all' && currentBrand !== 'favorites' && !cars.some(car => car.brand === currentBrand)) {
-          currentBrand = 'all';
+      catalogItems.forEach(item => {
+        const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
+        const sub = qty * item.unitPrice;
+        const subEl = document.getElementById(`item-subtotal-${item.id}`);
+        if (subEl) subEl.textContent = formatYen(sub);
+
+        if (qty > 0) {
+          total += sub;
+          breakdownLines.push({
+            label: `${item.name} (${qty}${item.unit || 'か所'})`,
+            amount: sub
+          });
         }
-        updateBrandFilters();
-        applyFilters();
+      });
+
+      extraRows.forEach(row => {
+        const sub = (row.unitPrice || 0) * (row.qty || 0);
+        if (sub > 0) {
+          total += sub;
+          breakdownLines.push({
+            label: `${row.name.trim() || 'そのためいさい'} (×${row.qty})`,
+            amount: sub
+          });
+        }
+      });
+
+      const salary = Math.floor(total * SALARY_RATE);
+
+      const bdEl = document.getElementById('summary-breakdown');
+      if (breakdownLines.length === 0) {
+        bdEl.innerHTML = `<p class="text-xs text-slate-400 py-1">か所数をいれるとここに内訳がでるよ</p>`;
+      } else {
+        bdEl.innerHTML = breakdownLines.map(l => `
+          <div class="flex justify-between gap-2 text-slate-600 font-medium">
+            <span class="truncate">${escapeHtml(l.label)}</span>
+            <span class="font-bold text-slate-700 tabular-nums shrink-0">${formatYen(l.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('summary-total').textContent = formatYen(total);
+      document.getElementById('summary-salary').textContent = formatYen(salary);
+    }
+
+    function resetCalcForm() {
+      calcQuantities = {};
+      extraRows = [];
+      renderCalcItems();
+      renderExtraRows();
+      calculateCurrent();
+    }
+
+    function saveRecord() {
+      if (!selectedMember) {
+        showToast('たんとうメンバーをえらんでね', 'warning');
+        return;
+      }
+
+      const lines = [];
+      let totalPrice = 0;
+
+      catalogItems.forEach(item => {
+        const qty = Math.max(0, parseInt(calcQuantities[item.id], 10) || 0);
+        if (qty > 0) {
+          const amount = qty * item.unitPrice;
+          totalPrice += amount;
+          lines.push({
+            name: item.name,
+            unitPrice: item.unitPrice,
+            qty: qty,
+            unit: item.unit || 'か所'
+          });
+        }
+      });
+
+      extraRows.forEach(row => {
+        const qty = Math.max(0, parseInt(row.qty, 10) || 0);
+        const unitPrice = Math.max(0, parseInt(row.unitPrice, 10) || 0);
+        if (qty > 0 && unitPrice > 0) {
+          totalPrice += qty * unitPrice;
+          lines.push({
+            name: row.name.trim() || 'そのためいさい',
+            unitPrice: unitPrice,
+            qty: qty,
+            unit: '個'
+          });
+        }
+      });
+
+      if (totalPrice <= 0) {
+        showToast('か所数やめいさいをいれてね', 'warning');
+        return;
+      }
+
+      const salaryAmount = Math.floor(totalPrice * SALARY_RATE);
+
+      records.unshift({
+        id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        member: selectedMember,
+        lines: lines,
+        totalPrice: totalPrice,
+        salaryAmount: salaryAmount,
+        status: 'unpaid',
+        paidAt: null
+      });
+
+      saveAllData();
+      updateUnpaidBadge();
+      resetCalcForm();
+      showToast(`${selectedMember}さんのお給料 ${formatYen(salaryAmount)} を保存しました！`, 'success');
+    }
+
+    // =========================================
+    // Tab 2: おしはらい
+    // =========================================
+    function updateUnpaidBadge() {
+      const unpaidCount = records.filter(r => r.status === 'unpaid').length;
+      const badge = document.getElementById('unpaid-badge');
+      if (unpaidCount > 0) {
+        badge.textContent = unpaidCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      updateBrandFilters();
-      applyFilters();
+    function renderFilterOptions() {
+      const sel = document.getElementById('filter-member');
+      const prevVal = sel.value || 'all';
+      const allMemberNames = Array.from(new Set([...members, ...records.map(r => r.member)]));
+      sel.innerHTML = `<option value="all">すべてのメンバー</option>` +
+        allMemberNames.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      if (allMemberNames.includes(prevVal) || prevVal === 'all') {
+        sel.value = prevVal;
+      }
+    }
+
+    function renderPayPage() {
+      const unpaidTotal = records.reduce((s, r) => s + (r.status === 'unpaid' ? r.salaryAmount : 0), 0);
+      const paidCount = records.filter(r => r.status === 'paid').length;
+
+      document.getElementById('kpi-unpaid-total').textContent = formatYen(unpaidTotal);
+      document.getElementById('kpi-paid-count').textContent = `${paidCount}件`;
+
+      // メンバー別カード
+      const allMemberNames = Array.from(new Set([...members, ...records.map(r => r.member)]));
+      const grid = document.getElementById('member-cards-grid');
+
+      if (allMemberNames.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-sm text-slate-400 fluffy-card p-6 rounded-3xl text-center">メンバーがいません。</div>`;
+      } else {
+        grid.innerHTML = allMemberNames.map(name => {
+          const memberUnpaidRecs = records.filter(r => r.member === name && r.status === 'unpaid');
+          const memberUnpaidSum = memberUnpaidRecs.reduce((s, r) => s + r.salaryAmount, 0);
+          const hasUnpaid = memberUnpaidSum > 0;
+
+          return `
+            <div class="fluffy-card rounded-3xl p-5 flex flex-col justify-between gap-4 ${hasUnpaid ? 'border-sky-200' : 'border-emerald-100'}">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-700 text-base">${escapeHtml(name)}</span>
+                  ${hasUnpaid
+                    ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-500 tabular-nums">未払い ${memberUnpaidRecs.length}件</span>`
+                    : `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-600">支払済 ✓</span>`
+                  }
+                </div>
+                <div class="mt-3">
+                  <p class="text-[11px] font-bold text-slate-400">つみあげお給料（未払い）</p>
+                  <p class="text-2xl font-bold tracking-tight tabular-nums ${hasUnpaid ? 'text-sky-500' : 'text-slate-300'}">
+                    ${formatYen(memberUnpaidSum)}
+                  </p>
+                </div>
+              </div>
+              <button type="button" onclick="openPayConfirmModal('${escapeHtml(name)}')" ${hasUnpaid ? '' : 'disabled'}
+                class="btn-bouncy w-full py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 ${
+                  hasUnpaid
+                    ? 'bg-emerald-300 hover:bg-emerald-400 text-emerald-950 shadow-sm shadow-emerald-100'
+                    : 'bg-sky-50 text-slate-300 cursor-not-allowed'
+                }">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                ${hasUnpaid ? 'まとめてお支払済にする' : 'お支払いのこりなし'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 履歴一覧
+      const filterMember = document.getElementById('filter-member').value;
+      const filterStatus = document.getElementById('filter-status').value;
+
+      const filtered = records.filter(r => {
+        if (filterMember !== 'all' && r.member !== filterMember) return false;
+        if (filterStatus !== 'all' && r.status !== filterStatus) return false;
+        return true;
+      });
+
+      document.getElementById('history-count-badge').textContent = `${filtered.length}件`;
+      const tbody = document.getElementById('history-tbody');
+      const emptyEl = document.getElementById('history-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map(r => {
+        const isPaid = r.status === 'paid';
+        const breakdown = (r.lines || [])
+          .map(l => `${escapeHtml(l.name)}: ${l.qty}${escapeHtml(l.unit || '')}`)
+          .join(' / ') || '-';
+
+        return `
+          <tr class="${isPaid ? 'bg-sky-50/30' : 'hover:bg-sky-50/50'} transition-colors">
+            <td class="px-5 py-3.5 whitespace-nowrap text-xs text-slate-400 tabular-nums">${formatDate(r.createdAt)}</td>
+            <td class="px-5 py-3.5 whitespace-nowrap font-bold text-slate-700">${escapeHtml(r.member)}</td>
+            <td class="px-5 py-3.5 text-xs font-medium text-slate-600">${breakdown}</td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap font-medium text-slate-500 tabular-nums">${formatYen(r.totalPrice)}</td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap font-bold tabular-nums ${isPaid ? 'text-slate-300 line-through' : 'text-sky-500'}">
+              ${formatYen(r.salaryAmount)}
+            </td>
+            <td class="px-5 py-3.5 text-center whitespace-nowrap">
+              ${isPaid
+                ? `<span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-600">支払済 ✓</span>`
+                : `<span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-500">未払い</span>`
+              }
+            </td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+              <div class="flex items-center justify-end gap-1.5">
+                ${isPaid ? `
+                  <button type="button" onclick="openPasswordModal('revert', '${r.id}')" class="btn-bouncy px-3 py-1.5 text-xs font-bold text-sky-600 bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-full">
+                    未払いに戻す
+                  </button>
+                ` : ''}
+                <button type="button" onclick="openPasswordModal('edit', '${r.id}')" class="btn-bouncy px-3 py-1.5 text-xs font-bold text-slate-600 bg-white border border-sky-200 hover:bg-sky-50 rounded-full inline-flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  訂正
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // まとめて支払い確認モーダル
+    function openPayConfirmModal(memberName) {
+      payTargetMember = memberName;
+      const sum = records
+        .filter(r => r.member === memberName && r.status === 'unpaid')
+        .reduce((s, r) => s + r.salaryAmount, 0);
+
+      document.getElementById('pay-modal-title').textContent = `${memberName}さんのお支払済みにしますか？`;
+      document.getElementById('pay-modal-desc').textContent = `未払いごうけい ${formatYen(sum)} を ¥0 にリセットして、すべてに完了マーク（支払済 ✓）を付けます。`;
+
+      const modal = document.getElementById('modal-pay-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePayConfirmModal() {
+      payTargetMember = null;
+      const modal = document.getElementById('modal-pay-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeMemberPayment() {
+      if (!payTargetMember) return;
+      const now = new Date().toISOString();
+      records.forEach(r => {
+        if (r.member === payTargetMember && r.status === 'unpaid') {
+          r.status = 'paid';
+          r.paidAt = now;
+        }
+      });
+      saveAllData();
+      updateUnpaidBadge();
+      renderPayPage();
+      showToast(`${payTargetMember}さんのお給料を支払済みにしました！`, 'success');
+      closePayConfirmModal();
+    }
+
+    // =========================================
+    // パスワード認証モーダル（訂正・未払い戻し用）
+    // =========================================
+    function openPasswordModal(actionType, recordId) {
+      pendingAuthAction = { type: actionType, recordId: recordId };
+      document.getElementById('auth-modal-desc').textContent =
+        actionType === 'revert'
+          ? '支払済みを「未払い」に戻すにはパスワードが必要です。'
+          : 'きろくを訂正・消すにはパスワードが必要です。';
+
+      document.getElementById('auth-password-input').value = '';
+      document.getElementById('auth-error-msg').classList.add('hidden');
+
+      const modal = document.getElementById('modal-password');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('auth-password-input').focus(), 50);
+    }
+
+    function closePasswordModal() {
+      pendingAuthAction = null;
+      const modal = document.getElementById('modal-password');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitPasswordAuth(e) {
+      e.preventDefault();
+      const inputPw = document.getElementById('auth-password-input').value;
+      if (inputPw !== ADMIN_PASSWORD) {
+        document.getElementById('auth-error-msg').classList.remove('hidden');
+        return;
+      }
+
+      const action = pendingAuthAction;
+      closePasswordModal();
+      if (!action) return;
+
+      if (action.type === 'revert') {
+        const rec = records.find(r => r.id === action.recordId);
+        if (rec) {
+          rec.status = 'unpaid';
+          rec.paidAt = null;
+          saveAllData();
+          updateUnpaidBadge();
+          renderPayPage();
+          showToast('「未払い」に戻しました', 'info');
+        }
+      } else if (action.type === 'edit') {
+        openEditModal(action.recordId);
+      }
+    }
+
+    // 訂正モーダル
+    function openEditModal(recordId) {
+      const rec = records.find(r => r.id === recordId);
+      if (!rec) return;
+      editingRecordId = recordId;
+      editingLines = JSON.parse(JSON.stringify(rec.lines || []));
+
+      const memberSelect = document.getElementById('edit-member');
+      const allMemberNames = Array.from(new Set([...members, rec.member]));
+      memberSelect.innerHTML = allMemberNames.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      memberSelect.value = rec.member;
+      document.getElementById('edit-status').value = rec.status;
+
+      renderEditLines();
+      updateEditPreview();
+
+      const modal = document.getElementById('modal-edit');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderEditLines() {
+      const container = document.getElementById('edit-items-list');
+      container.innerHTML = editingLines.map((line, idx) => `
+        <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-5">
+            <input type="text" value="${escapeHtml(line.name)}"
+              oninput="editingLines[${idx}].name = this.value"
+              class="w-full px-3 py-1.5 text-xs bg-white border border-sky-200 rounded-full outline-none text-slate-700 font-bold">
+          </div>
+          <div class="col-span-4">
+            <input type="number" min="0" value="${line.unitPrice}"
+              oninput="editingLines[${idx}].unitPrice = Math.max(0, parseInt(this.value,10)||0); updateEditPreview();"
+              class="w-full px-2.5 py-1.5 text-xs text-right tabular-nums bg-white border border-sky-200 rounded-full outline-none text-slate-700 font-bold">
+          </div>
+          <div class="col-span-3">
+            <input type="number" min="0" value="${line.qty}"
+              oninput="editingLines[${idx}].qty = Math.max(0, parseInt(this.value,10)||0); updateEditPreview();"
+              class="w-full px-2 py-1.5 text-xs text-center font-bold tabular-nums bg-white border border-sky-200 rounded-full outline-none text-slate-700">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateEditPreview() {
+      const total = editingLines.reduce((s, l) => s + (l.unitPrice * l.qty), 0);
+      const salary = Math.floor(total * SALARY_RATE);
+      document.getElementById('edit-preview-total').textContent = formatYen(total);
+      document.getElementById('edit-preview-salary').textContent = formatYen(salary);
+    }
+
+    function closeEditModal() {
+      editingRecordId = null;
+      editingLines = [];
+      const modal = document.getElementById('modal-edit');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedRecord(e) {
+      e.preventDefault();
+      const rec = records.find(r => r.id === editingRecordId);
+      if (!rec) return;
+
+      const cleaned = editingLines.filter(l => l.qty > 0 && l.unitPrice > 0);
+      const total = cleaned.reduce((s, l) => s + (l.unitPrice * l.qty), 0);
+      const salary = Math.floor(total * SALARY_RATE);
+
+      rec.member = document.getElementById('edit-member').value;
+      rec.lines = cleaned;
+      rec.totalPrice = total;
+      rec.salaryAmount = salary;
+
+      const newStatus = document.getElementById('edit-status').value;
+      rec.status = newStatus;
+      rec.paidAt = newStatus === 'paid' ? (rec.paidAt || new Date().toISOString()) : null;
+
+      saveAllData();
+      updateUnpaidBadge();
+      renderPayPage();
+      closeEditModal();
+      showToast('記録を訂正しました！', 'success');
+    }
+
+    function deleteEditingRecord() {
+      if (!editingRecordId) return;
+      records = records.filter(r => r.id !== editingRecordId);
+      saveAllData();
+      updateUnpaidBadge();
+      renderPayPage();
+      closeEditModal();
+      showToast('記録を削除しました', 'info');
+    }
+
+    // =========================================
+    // Tab 3: 🔒 メンバー・せってい（未認証時はロック画面のみ描画）
+    // =========================================
+    function renderSettingsTab() {
+      const root = document.getElementById('settings-root');
+
+      if (!isSettingsUnlocked) {
+        // 認証前：設定内容・メンバー一覧はDOMに一切描画しない
+        root.innerHTML = `
+          <div class="max-w-md mx-auto fluffy-card rounded-3xl p-8 text-center mt-6">
+            <div class="w-16 h-16 mx-auto rounded-full bg-sky-100 text-sky-400 flex items-center justify-center mb-4 shadow-inner">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-slate-700">ここはカギがかかっています</h2>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              メンバーや単価のせっていを見るには<br>管理者パスワードをいれてね。
+            </p>
+            <form onsubmit="unlockSettings(event)" class="mt-6 space-y-3 text-left">
+              <div>
+                <input type="password" id="settings-lock-pw" placeholder="パスワード" required autocomplete="off"
+                  class="w-full px-4 py-3 text-sm bg-sky-50/70 border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none text-center tracking-widest text-slate-700">
+                <p id="settings-lock-error" class="hidden text-xs text-rose-400 font-bold mt-2 text-center">
+                  パスワードがちがいます。
+                </p>
+              </div>
+              <button type="submit" class="btn-bouncy w-full py-3 bg-sky-400 hover:bg-sky-500 text-white text-sm font-bold rounded-full shadow-md shadow-sky-200/80">
+                カギをあける
+              </button>
+            </form>
+          </div>
+        `;
+        setTimeout(() => {
+          const el = document.getElementById('settings-lock-pw');
+          if (el) el.focus();
+        }, 50);
+        return;
+      }
+
+      // 認証後：3セクションを描画（パスワード変更UIは一切設けない）
+      root.innerHTML = `
+        <div class="space-y-6">
+          <!-- 1. 単価・項目の設定 -->
+          <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div>
+              <h2 class="text-base font-bold text-slate-700">単価・項目のせってい</h2>
+              <p class="text-xs text-slate-500 mt-0.5">修理やカスタムのねだんを変えたり、あたらしい項目をついかできます。</p>
+            </div>
+
+            <!-- 既存項目リスト -->
+            <div class="space-y-3">
+              ${catalogItems.map(item => `
+                <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-100 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                  <div class="sm:col-span-4">
+                    <label class="block text-[10px] font-bold text-sky-500 mb-1 pl-2">なまえ</label>
+                    <input type="text" id="cfg-name-${item.id}" value="${escapeHtml(item.name)}"
+                      class="w-full px-3.5 py-2 text-sm font-bold bg-white border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 text-slate-700">
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block text-[10px] font-bold text-sky-500 mb-1 pl-2">単価 (円)</label>
+                    <input type="number" min="0" id="cfg-price-${item.id}" value="${item.unitPrice}"
+                      class="w-full px-3.5 py-2 text-sm font-bold text-right tabular-nums bg-white border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 text-slate-700">
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold text-sky-500 mb-1 pl-2">単位</label>
+                    <input type="text" id="cfg-unit-${item.id}" value="${escapeHtml(item.unit || 'か所')}"
+                      class="w-full px-3 py-2 text-sm text-center font-bold bg-white border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 text-slate-700">
+                  </div>
+                  <div class="sm:col-span-3 flex items-end justify-end gap-2 pt-2 sm:pt-4">
+                    <button type="button" onclick="saveCatalogItem('${item.id}')" class="btn-bouncy px-4 py-2 text-xs font-bold text-white bg-sky-400 hover:bg-sky-500 rounded-full shadow-sm">
+                      保存
+                    </button>
+                    <button type="button" onclick="deleteCatalogItem('${item.id}')" class="btn-bouncy px-3.5 py-2 text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-full">
+                      消す
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- ＋ 新しい項目を追加 -->
+            <form onsubmit="addCatalogItem(event)" class="pt-4 border-t border-sky-100 space-y-3">
+              <h3 class="text-sm font-bold text-sky-600">＋ あたらしい項目をついか</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-5">
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1 pl-2">なまえ</label>
+                  <input type="text" id="new-item-name" required placeholder="例: コーティング"
+                    class="w-full px-3.5 py-2 text-sm bg-white border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 text-slate-700">
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1 pl-2">単価 (円)</label>
+                  <input type="number" id="new-item-price" required min="0" placeholder="100000"
+                    class="w-full px-3.5 py-2 text-sm text-right font-bold tabular-nums bg-white border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 text-slate-700">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1 pl-2">単位</label>
+                  <input type="text" id="new-item-unit" value="か所" placeholder="か所 / 式"
+                    class="w-full px-3 py-2 text-sm text-center font-bold bg-white border border-sky-200 rounded-full outline-none focus:ring-2 focus:ring-sky-300 text-slate-700">
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" class="btn-bouncy w-full py-2 px-4 bg-emerald-300 hover:bg-emerald-400 text-emerald-950 text-sm font-bold rounded-full shadow-sm">
+                    ついか
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <!-- 2. メンバー管理 -->
+            <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-700">メンバーかんり</h2>
+                <p class="text-xs text-slate-500 mt-0.5">たんとうメンバーのついか・削除ができます。</p>
+              </div>
+              <form onsubmit="addMember(event)" class="flex gap-2">
+                <input type="text" id="new-member-name" required placeholder="なまえ (例: 高橋)"
+                  class="flex-grow px-4 py-2.5 text-sm bg-white border border-sky-200 rounded-full focus:ring-2 focus:ring-sky-300 outline-none text-slate-700">
+                <button type="submit" class="btn-bouncy px-5 py-2.5 bg-sky-400 hover:bg-sky-500 text-white text-sm font-bold rounded-full shadow-sm shrink-0">
+                  ついか
+                </button>
+              </form>
+              <ul class="divide-y divide-sky-50 border border-sky-100 rounded-2xl overflow-hidden bg-white">
+                ${members.length === 0
+                  ? `<li class="px-4 py-4 text-sm text-slate-400 text-center">メンバーがいません</li>`
+                  : members.map(name => `
+                    <li class="px-4 py-3 flex items-center justify-between hover:bg-sky-50/40">
+                      <span class="font-bold text-sm text-slate-700">${escapeHtml(name)}</span>
+                      <button type="button" onclick="removeMember('${escapeHtml(name)}')" class="btn-bouncy text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 px-3 py-1 rounded-full">
+                        消す
+                      </button>
+                    </li>
+                  `).join('')
+                }
+              </ul>
+            </div>
+
+            <!-- 3. セキュリティ -->
+            <div class="fluffy-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-700">カギをかける</h2>
+                <p class="text-xs text-slate-500 mt-0.5">ほかのタブへ移動すると、じどうでもう一度カギがかかります。</p>
+              </div>
+              <button type="button" onclick="lockSettingsNow()" class="btn-bouncy w-full py-3 px-4 bg-sky-100 hover:bg-sky-200 text-sky-700 text-sm font-bold rounded-full flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                ロックする
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockSettings(e) {
+      e.preventDefault();
+      const input = document.getElementById('settings-lock-pw').value;
+      if (input === ADMIN_PASSWORD) {
+        isSettingsUnlocked = true;
+        renderSettingsTab();
+        showToast('カギをあけました！', 'success');
+      } else {
+        document.getElementById('settings-lock-error').classList.remove('hidden');
+      }
+    }
+
+    function lockSettingsNow() {
+      isSettingsUnlocked = false;
+      renderSettingsTab();
+      showToast('カギをかけました', 'info');
+    }
+
+    // 項目・単価の操作
+    function saveCatalogItem(itemId) {
+      const item = catalogItems.find(i => i.id === itemId);
+      if (!item) return;
+      const name = document.getElementById(`cfg-name-${itemId}`).value.trim();
+      const price = Math.max(0, parseInt(document.getElementById(`cfg-price-${itemId}`).value, 10) || 0);
+      const unit = document.getElementById(`cfg-unit-${itemId}`).value.trim() || 'か所';
+
+      if (!name) {
+        showToast('なまえをいれてね', 'warning');
+        return;
+      }
+
+      item.name = name;
+      item.unitPrice = price;
+      item.unit = unit;
+      saveAllData();
+      showToast(`「${name}」を保存しました！`, 'success');
+    }
+
+    function deleteCatalogItem(itemId) {
+      const item = catalogItems.find(i => i.id === itemId);
+      catalogItems = catalogItems.filter(i => i.id !== itemId);
+      delete calcQuantities[itemId];
+      saveAllData();
+      renderSettingsTab();
+      showToast(`「${item ? item.name : '項目'}」を消しました`, 'info');
+    }
+
+    function addCatalogItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-item-name').value.trim();
+      const price = Math.max(0, parseInt(document.getElementById('new-item-price').value, 10) || 0);
+      const unit = document.getElementById('new-item-unit').value.trim() || 'か所';
+      if (!name) return;
+
+      catalogItems.push({
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: name,
+        unitPrice: price,
+        unit: unit
+      });
+      saveAllData();
+      renderSettingsTab();
+      showToast(`「${name}」をついかしました！`, 'success');
+    }
+
+    // メンバー操作
+    function addMember(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-member-name');
+      const name = input.value.trim();
+      if (!name) return;
+      if (members.includes(name)) {
+        showToast('おなじなまえのメンバーがいます', 'warning');
+        return;
+      }
+      members.push(name);
+      saveAllData();
+      renderSettingsTab();
+      showToast(`${name}さんをついかしました！`, 'success');
+    }
+
+    function removeMember(name) {
+      members = members.filter(m => m !== name);
+      if (selectedMember === name) {
+        selectedMember = members[0] || '';
+      }
+      saveAllData();
+      renderSettingsTab();
+      showToast(`${name}さんを消しました`, 'info');
+    }
+
+    // =========================================
+    // トースト通知
+    // =========================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-white text-emerald-700 border-emerald-200 shadow-emerald-100',
+        warning: 'bg-white text-amber-600 border-amber-200 shadow-amber-100',
+        error: 'bg-white text-rose-500 border-rose-200 shadow-rose-100',
+        info: 'bg-white text-sky-600 border-sky-200 shadow-sky-100'
+      };
+      toast.className = `toast-enter pointer-events-auto px-5 py-3 rounded-full shadow-lg border-2 text-sm font-bold ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================
+    // 初期化
+    // =========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAllData();
+      renderMemberPills();
+      renderCalcItems();
+      renderExtraRows();
+      calculateCurrent();
+      updateUnpaidBadge();
     });
   </script>
 </body>
