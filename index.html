@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <style>
     body {
-      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      font-family: 'Zen Maru Gothic', 'Yu Gothic', 'Meiryo', sans-serif;
       background: linear-gradient(135deg, #eef8ff 0%, #ffffff 45%, #f0f9ff 75%, #f5f3ff 100%);
       color: #475569;
     }
@@ -43,8 +43,15 @@
     }
     .toast-enter { animation: slideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    input[type=number] { -moz-appearance: textfield; }
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f0f9ff; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 9999px; }
@@ -52,6 +59,7 @@
 </head>
 <body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
+  <!-- 背景装飾 -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
     <div class="cloud-float-1 absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-200/40 blur-3xl"></div>
     <div class="cloud-float-2 absolute top-1/4 -right-24 w-96 h-96 rounded-full bg-cyan-100/50 blur-3xl"></div>
@@ -59,6 +67,7 @@
     <div class="cloud-float-2 absolute bottom-10 right-10 w-64 h-64 rounded-full bg-sky-100/50 blur-2xl"></div>
   </div>
 
+  <!-- ヘッダー -->
   <header class="bg-white/75 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30 shadow-sm shadow-sky-100/40">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
@@ -93,8 +102,10 @@
     </div>
   </header>
 
+  <!-- メイン -->
   <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
+    <!-- Tab 1: 計算 -->
     <section id="page-calc" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 space-y-5">
@@ -176,6 +187,7 @@
       </div>
     </section>
 
+    <!-- Tab 2: お支払い -->
     <section id="page-pay" class="hidden space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="fluffy-card rounded-3xl p-5 sm:p-6 flex items-center justify-between">
@@ -249,11 +261,13 @@
       </div>
     </section>
 
+    <!-- Tab 3: メンバー・設定 -->
     <section id="page-settings" class="hidden">
       <div id="settings-root"></div>
     </section>
   </main>
 
+  <!-- モーダル 1: まとめて支払い確認 -->
   <div id="modal-pay-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
     <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
       <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center mb-4">
@@ -270,6 +284,7 @@
     </div>
   </div>
 
+  <!-- モーダル 2: パスワード認証 -->
   <div id="modal-password" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
     <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-sm w-full p-6 text-center">
       <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center mb-4">
@@ -293,6 +308,7 @@
     </div>
   </div>
 
+  <!-- モーダル 3: 履歴の訂正・削除 -->
   <div id="modal-edit" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-900/20 backdrop-blur-sm">
     <div class="bg-white rounded-3xl shadow-2xl shadow-sky-200/70 border-2 border-sky-100 max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -337,6 +353,7 @@
     </div>
   </div>
 
+  <!-- トースト -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
